@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sorteio KXEG</title>
+<style>
+body {
+    margin: 0;
+    font-family: 'Arial', sans-serif;
+    overflow: hidden;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: 100vh;
+    background: radial-gradient(circle at top left, #ff9a9e, #fad0c4);
+    position: relative;
+}
+#container {
+    text-align: center;
+    background: rgba(255,255,255,0.12);
+    backdrop-filter: blur(15px);
+    padding: 50px;
+    border-radius: 30px;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+}
+h1 {
+    color: #fff;
+    font-size: 2em;
+    margin-bottom: 40px;
+    text-shadow: 0 0 10px #fff;
+}
+#gift-container {
+    perspective: 1200px;
+    display: inline-block;
+}
+#gift {
+    width: 180px;
+    height: 180px;
+    cursor: pointer;
+    transform-style: preserve-3d;
+    transition: transform 1s cubic-bezier(0.68, -0.55, 0.27, 1.55);
+    position: relative;
+}
+#gift.flipped {
+    transform: rotateY(180deg);
+}
+#gift-front, #gift-back {
+    position: absolute;
+    width: 180px;
+    height: 180px;
+    border-radius: 20px;
+    backface-visibility: hidden;
+}
+#gift-front {
+    background: url('https://i.imgur.com/7k8Pz4t.png') no-repeat center/cover;
+}
+#gift-back {
+    background: url('https://i.imgur.com/3v8V7Hc.png') no-repeat center/cover;
+    transform: rotateY(180deg);
+}
+#result {
+    margin-top: 30px;
+    font-size: 1.6em;
+    color: #fff;
+    font-weight: bold;
+    display: none;
+    animation: fadeIn 1s forwards;
+    text-shadow: 0 0 10px #fff;
+}
+@keyframes fadeIn {
+    from {opacity:0; transform: translateY(-20px);}
+    to {opacity:1; transform: translateY(0);}
+}
+.firework {
+    position: absolute;
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    pointer-events: none;
+    animation: explode 0.8s forwards;
+}
+@keyframes explode {
+    0% { transform: scale(1) translate(0,0); opacity:1;}
+    100% { transform: scale(2) translate(var(--x), var(--y)); opacity:0;}
+}
+</style>
+</head>
+<body>
+<div id="container">
+    <h1>Toque no presente!</h1>
+    <div id="gift-container">
+        <div id="gift">
+            <div id="gift-front"></div>
+            <div id="gift-back"></div>
+        </div>
+    </div>
+    <div id="result"></div>
+</div>
+
+<script>
+const gift = document.getElementById('gift');
+const result = document.getElementById('result');
+
+// 检查是否已经抽过
+if(localStorage.getItem('sorteio')) {
+    showResult(localStorage.getItem('sorteio'));
+    gift.style.pointerEvents = 'none';
+}
+
+// 点击抽奖
+gift.addEventListener('click', () => {
+    if(localStorage.getItem('sorteio')) return;
+
+    // 翻转礼盒
+    gift.classList.add('flipped');
+
+    // 随机奖品
+    const premios = ['Terceiro Prêmio', 'Quarto Prêmio'];
+    const premio = premios[Math.floor(Math.random() * premios.length)];
+    localStorage.setItem('sorteio', premio);
+
+    // 显示奖品 + 烟花
+    setTimeout(() => {
+        showResult(`Parabéns! Você ganhou o ${premio}!`);
+        fireworkAnimation();
+        gift.style.pointerEvents = 'none';
+    }, 800);
+});
+
+function showResult(text) {
+    result.innerText = text;
+    result.style.display = 'block';
+}
+
+// 烟花动画
+function fireworkAnimation() {
+    const giftRect = gift.getBoundingClientRect();
+    for(let i=0;i<40;i++){
+        const f = document.createElement('div');
+        f.className = 'firework';
+        const x = (Math.random()-0.5)*300 + 'px';
+        const y = (Math.random()-0.5)*300 + 'px';
+        f.style.setProperty('--x', x);
+        f.style.setProperty('--y', y);
+        f.style.background = `hsl(${Math.random()*360}, 100%, 50%)`;
+        f.style.left = giftRect.left + gift.offsetWidth/2 + 'px';
+        f.style.top = giftRect.top + gift.offsetHeight/2 + 'px';
+        document.body.appendChild(f);
+        setTimeout(() => f.remove(), 1000);
+    }
+}
+</script>
+</body>
+</html>
